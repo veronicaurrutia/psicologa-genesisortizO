@@ -52,13 +52,14 @@ h1 { font-size: clamp(2.1rem, 4.6vw, 3.2rem); }
 .panel { background: var(--tinta); color: var(--papel); border-radius: 22px; padding: clamp(24px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 24px clamp(28px, 5vw, 72px); align-items: center; }
 .contacto h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
 .contacto p { margin-top: 12px; font-size: 1.1rem; }
-.contacto .boton { background: var(--campo); color: var(--tinta); border-color: var(--campo); overflow-wrap: anywhere; line-height: 1.35; }
+.contacto .boton { background: var(--campo); color: var(--tinta); border-color: var(--campo); overflow-wrap: break-word; line-height: 1.35; }
 .contacto .boton span span { font-size: .88em; }
 .contacto .boton:first-child { margin-top: 0; background: var(--calido); border-color: var(--calido); }
 .contacto .boton:hover { background: var(--papel); border-color: var(--papel); }
 .contacto :focus-visible { outline-color: var(--papel); }
 
 footer { padding-block: 26px 34px; }
+footer a { display: inline-block; padding: 12px 8px; margin: -12px -8px; } /* más fácil de tocar */
 /* En el computador el número es solo texto; en el celular, al tocarlo, llama. */
 @media (hover: hover) and (pointer: fine) { footer a { pointer-events: none; text-decoration: none; } }
 
@@ -73,5 +74,10 @@ footer { padding-block: 26px 34px; }
   .suelto { padding-inline: 12px; }
   .tarjeta, .panel { margin-inline: -6px; }
   .contacto .boton { padding-inline: 10px; }
+}
+@media (max-width: 340px) {
+  .panel { padding: 22px 16px; }
+  .contacto h2 { font-size: 1.6rem; }
+  .contacto .boton { flex-direction: column; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

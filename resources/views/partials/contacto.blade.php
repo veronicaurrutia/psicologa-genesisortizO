@@ -14,7 +14,7 @@
                     <x-iconos.whatsapp /><span>WhatsApp<br><span>{{ config('agenda.whatsapp_visible') }}</span></span>
                 </a>
                 <a class="boton" href="mailto:{{ config('agenda.correo') }}?subject=Consulta&amp;body={{ $saludo }}">
-                    <x-iconos.correo /><span>Correo<br><span>{{ config('agenda.correo') }}</span></span>
+                    <x-iconos.correo /><span>Correo<br><span>{!! str_replace('@', '<wbr>@', e(config('agenda.correo'))) !!}</span></span>
                 </a>
             </div>
         </div>
