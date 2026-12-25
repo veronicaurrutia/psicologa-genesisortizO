@@ -101,7 +101,6 @@ dd::first-letter { text-transform: uppercase; }
 .contacto :focus-visible { outline-color: var(--papel); }
 
 footer { padding-block: 26px 34px; }
-footer p + p { margin-top: 8px; color: var(--texto); font-size: .9rem; }
 
 @media (max-width: 860px) {
   .inicio, .panel { grid-template-columns: minmax(0, 1fr); }
