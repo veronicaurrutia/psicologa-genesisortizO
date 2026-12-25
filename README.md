@@ -1,37 +1,39 @@
 # Genesis Ortiz, psicóloga
 
-Página para pedir hora por WhatsApp o correo. HTML, CSS y JavaScript sin dependencias ni compilación.
+Página para pedir hora en la agenda de Medilink, con contacto por WhatsApp y correo, hecha en Laravel 13 con Blade, CSS y JavaScript.
+Por ahora es solo visual: no usa base de datos ni guarda información.
 
-## Verla en el computador
+## Levantarla en el computador
 
-Abre `index.html` en el navegador, o levanta un servidor local:
+Necesitas PHP 8.3 o superior y Composer. No hace falta Node ni base de datos.
 
 ```bash
-python3 -m http.server 8000
+composer run setup
+php artisan serve
 ```
 
 y entra a <http://localhost:8000>.
 
-## Qué se cambia en cada archivo
+## Dónde está cada cosa
 
 | Archivo | Contenido |
 | --- | --- |
-| `config.js` | WhatsApp, correo, horario, modalidades, días cerrados y horas tomadas |
-| `estilos.css` | Colores (primer bloque), tipografía y diseño |
-| `index.html` | Textos |
-| `app.js` | Pasos de la reserva y armado del mensaje |
-| `imagenes/`, `logo/`, `fuentes/` | Ilustración, logo en SVG y PNG, y tipografías |
-
-## Pendiente antes de publicar
-
-- [ ] Poner el horario real en `config.js` y cambiar `horarioConfirmado` a `true`. Eso quita el aviso de arriba.
-- [ ] Confirmar las modalidades: videollamada, consulta o ambas.
-- [ ] Agregar los feriados y vacaciones en `diasCerrados`.
+| `config/agenda.php` | Enlace a la agenda de Medilink, WhatsApp y correo |
+| `resources/views/inicio.blade.php` | La página, que junta las partes de `partials/` |
+| `resources/views/partials/` | Encabezado, reserva, contacto y pie |
+| `public/css/estilos.css` | Colores (primer bloque), tipografía y diseño |
+| `public/js/letra.js` | Botón para agrandar la letra |
+| `public/imagenes`, `public/logo`, `public/fuentes` | Ilustración, logo en SVG y PNG, y tipografías |
 
 ## Cómo funciona la reserva
 
-La página arma un mensaje con los datos y lo abre en WhatsApp o en el correo. La hora queda reservada cuando
-Genesis responde. No hay base de datos: nada se guarda, y dos personas pueden pedir la misma hora. Para bloquear
-una hora ya tomada, agrégala a `horasTomadas` en `config.js`.
+El botón "Ver horas disponibles" abre la agenda de Genesis en Medilink. Los horarios, las reservas y los datos de los
+pacientes se manejan allá: esta página no guarda nada.
+
+## Pruebas
+
+```bash
+php artisan test
+```
 
 Las tipografías Alegreya y Atkinson Hyperlegible Next tienen licencia SIL Open Font License.
