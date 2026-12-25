@@ -12,9 +12,9 @@
   --error: #a3261c;
 }
 
-@font-face { font-family: Alegreya; font-weight: 500; font-display: swap; src: url(fuentes/alegreya-500.woff2) format("woff2"); }
-@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(fuentes/atkinson-400.woff2) format("woff2"); }
-@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(fuentes/atkinson-700.woff2) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 500; font-display: swap; src: url(../fuentes/alegreya-500.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(../fuentes/atkinson-400.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(../fuentes/atkinson-700.woff2) format("woff2"); }
 
 * { box-sizing: border-box; min-width: 0; }
 html { color-scheme: light; font-size: 112.5%; scroll-behavior: smooth; }

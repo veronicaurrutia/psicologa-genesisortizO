@@ -170,14 +170,6 @@
     if (salida) salida.textContent = "";
   });
 
-  // ---- Contacto directo ----
-  const saludo = `Hola ${C.nombre}, tengo una consulta.`;
-  document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa(saludo); });
-  document.querySelectorAll("[data-mail]").forEach(a => { a.href = mail("Consulta", saludo); });
-  $("numero").textContent = C.whatsappVisible;
-  $("direccion").textContent = C.correo;
-  $("aviso").hidden = C.horarioConfirmado;
-
   // ---- Tamaño de letra ----
   const letra = grande => {
     document.documentElement.classList.toggle("grande", grande);
