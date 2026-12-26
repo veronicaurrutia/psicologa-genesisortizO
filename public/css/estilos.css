@@ -80,21 +80,17 @@ footer { padding-block: 26px 34px; }
 .formulario .falta { margin-top: 6px; }
 .formulario .campo:first-of-type { margin-top: 0; }
 
-/* Sección que solo ve Genesis */
-.gestion { padding-bottom: 32px; }
-.marco { padding: clamp(16px, 3vw, 32px); border: 3px solid var(--calido); border-radius: 22px; }
-.gestion h2 { font-size: 2rem; }
-.gestion h3 { margin-top: 24px; font-size: 1.7rem; }
-.gestion h4 { margin: 0; font-family: Alegreya, Georgia, serif; font-weight: 500; font-size: 1.45rem; }
-.gestion nav { display: flex; flex-wrap: wrap; gap: 8px; }
-.marco > nav { margin-block: 16px 20px; }
-.marco > nav form { margin-left: auto; }
+/* Panel */
+header form { display: contents; }
+.gestion { padding-bottom: 48px; }
+.gestion > h1 { margin-top: 16px; }
 .gestion .tarjeta { margin-block: 20px 0; }
+.gestion .tarjeta h2 { font-size: 1.5rem; }
 .angosto { max-width: 28rem; margin-inline: auto; }
 .angosto p { margin-top: 10px; }
 .listo { padding: 14px 18px; border-radius: 12px; background: var(--hoja-clara); font-weight: 700; }
 .filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 20px; }
-.filtros form, .paginas { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtros nav, .filtros form, .paginas { display: flex; flex-wrap: wrap; gap: 8px; }
 .filtros form { flex: 0 1 26rem; flex-wrap: nowrap; }
 .filtros form .suelto { flex: none; }
 .filtros input { min-height: 48px; margin: 0; padding-block: 8px; }

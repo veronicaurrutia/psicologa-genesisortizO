@@ -7,7 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
-    @stack('cabeza')
 </head>
 <body>
     @yield('contenido')

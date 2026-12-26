@@ -31,6 +31,6 @@ class SesionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio');
+        return redirect()->route('login');
     }
 }

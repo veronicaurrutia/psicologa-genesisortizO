@@ -1,7 +1,7 @@
 # Genesis Ortiz, psicóloga
 
 Página para pedir hora en la agenda de Medilink, con contacto por WhatsApp y correo, hecha en Laravel 13 con Blade, CSS y JavaScript.
-Los mensajes del formulario y los correos que envía la página se guardan en MySQL, y Genesis los gestiona en una sección de la misma página que solo ella ve.
+Los mensajes del formulario y los correos que envía la página se guardan en MySQL, y Genesis los gestiona en un panel con clave.
 
 ## Levantarla en el computador
 
@@ -16,7 +16,7 @@ php artisan serve
 
 El usuario y la clave de MySQL van en `.env`. Si `migrate` no conecta, revisa `DB_USERNAME` y `DB_PASSWORD`.
 
-La página queda en <http://localhost:8000> y Genesis entra en <http://localhost:8000/panel>.
+La página queda en <http://localhost:8000> y el panel de Genesis en <http://localhost:8000/panel>.
 
 ## Dónde está cada cosa
 
@@ -26,7 +26,7 @@ La página queda en <http://localhost:8000> y Genesis entra en <http://localhost
 | `resources/views/inicio.blade.php` | La página, que junta las partes de `partials/` |
 | `resources/views/partials/` | Encabezado, reserva, contacto y pie |
 | `public/css/estilos.css` | Colores (primer bloque), tipografía y diseño |
-| `resources/views/gestion/` | Sección de mensajes y correos que solo ve Genesis |
+| `resources/views/panel/` | Panel de mensajes y correos de Genesis |
 | `app/Services/Correos.php` | Envío y registro de correos |
 | `public/js/` | Botón para agrandar la letra y conteo de toques |
 | `public/imagenes`, `public/logo`, `public/fuentes` | Ilustración, logo en SVG y PNG, y tipografías |
@@ -52,9 +52,8 @@ Lo que alguien escribe por WhatsApp o desde su propio correo no pasa por la pág
 
 ## Quién ve qué
 
-Los pacientes nunca inician sesión: ven la página, reservan y dejan su mensaje. Genesis entra con su clave en `/panel` y
-vuelve a la misma página, donde el servidor le agrega la sección "Tus mensajes". Sin su sesión, esa sección no se envía
-al navegador, y la página no muestra ningún enlace para entrar.
+Los pacientes nunca inician sesión: ven la página, reservan y dejan su mensaje. Genesis ve los mensajes en `/panel`, con
+su clave. La página principal es igual para todos y no muestra ningún enlace al panel.
 
 ## Enviar correos de verdad
 

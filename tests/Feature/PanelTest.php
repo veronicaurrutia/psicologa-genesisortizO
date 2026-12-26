@@ -29,6 +29,7 @@ class PanelTest extends TestCase
         $correo = $mensaje->correos()->create(['tipo' => 'aviso', 'para' => 'a@example.com', 'asunto' => 'a', 'cuerpo' => 'a']);
 
         $this->get('/panel')->assertRedirect(route('login'));
+        $this->get('/panel/correos')->assertRedirect(route('login'));
         $this->get("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('login'));
         $this->patch("/panel/mensajes/{$mensaje->id}", ['estado' => 'archivado'])->assertRedirect(route('login'));
         $this->post("/panel/mensajes/{$mensaje->id}/responder", ['respuesta' => 'x'])->assertRedirect(route('login'));
@@ -38,14 +39,15 @@ class PanelTest extends TestCase
         $this->assertSame('nuevo', $mensaje->fresh()->estado);
     }
 
-    public function test_los_pacientes_no_ven_la_seccion_ni_como_entrar(): void
+    public function test_la_pagina_principal_es_igual_para_todos(): void
     {
-        $mensaje = $this->mensaje();
+        $this->mensaje();
+        $revisar = fn () => $this->get('/')->assertOk()->assertSee('Deja tu mensaje')
+            ->assertDontSee('Ana Pérez')->assertDontSee('/panel');
 
-        foreach (['/', "/?mensaje={$mensaje->id}", '/?correos=1', '/?buscar=Ana'] as $url) {
-            $this->get($url)->assertOk()->assertSee('Deja tu mensaje')
-                ->assertDontSee('Tus mensajes')->assertDontSee('Ana Pérez')->assertDontSee('/panel');
-        }
+        $revisar();
+        $this->actingAs(User::factory()->create());
+        $revisar();
     }
 
     public function test_entra_con_la_clave_y_frena_los_intentos(): void
@@ -54,7 +56,7 @@ class PanelTest extends TestCase
 
         $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'clave-de-prueba'])->assertRedirect(route('panel'));
         $this->assertAuthenticatedAs($usuario);
-        $this->post('/panel/salir')->assertRedirect(route('inicio'));
+        $this->post('/panel/salir')->assertRedirect(route('login'));
         $this->assertGuest();
 
         for ($i = 0; $i < 5; $i++) {
@@ -70,12 +72,11 @@ class PanelTest extends TestCase
         $mensaje = $this->mensaje();
         $this->mensaje('Luis Soto')->update(['estado' => 'archivado']);
 
-        $this->get('/')->assertOk()->assertSee('Tus mensajes')->assertSee('Pide tu hora')->assertSee('Ana Pérez')->assertSee('Luis Soto')
+        $this->get('/panel')->assertOk()->assertSee('Ana Pérez')->assertSee('Luis Soto')
             ->assertHeader('Cache-Control', 'no-store, private');
-        $this->get('/?estado=nuevo')->assertSee('Ana Pérez')->assertDontSee('Luis Soto');
-        $this->get('/?buscar=Luis')->assertSee('Luis Soto')->assertDontSee('Ana Pérez');
-        $this->get("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('inicio', ['mensaje' => $mensaje->id]).'#gestion');
-        $this->get("/?mensaje={$mensaje->id}")->assertOk()->assertSee('&lt;b&gt;Hola', false);
+        $this->get('/panel?estado=nuevo')->assertSee('Ana Pérez')->assertDontSee('Luis Soto');
+        $this->get('/panel?buscar=Luis')->assertSee('Luis Soto')->assertDontSee('Ana Pérez');
+        $this->get("/panel/mensajes/{$mensaje->id}")->assertOk()->assertSee('&lt;b&gt;Hola', false);
     }
 
     public function test_responde_y_guarda_la_respuesta(): void
@@ -89,7 +90,7 @@ class PanelTest extends TestCase
         $this->assertSame('respondido', $mensaje->fresh()->estado);
         $this->assertSame(['respuesta', 'Hola, Ana.', 'ana@example.com'], [Correo::sole()->tipo, Correo::sole()->cuerpo, Correo::sole()->para]);
         Mail::assertSent(CorreoGuardado::class, fn ($m) => $m->hasTo('ana@example.com') && $m->hasReplyTo(config('agenda.correo')));
-        $this->get('/?correos=1')->assertOk()->assertSee('Hola, Ana.');
+        $this->get('/panel/correos')->assertOk()->assertSee('Hola, Ana.');
     }
 
     public function test_reintenta_solo_lo_que_no_salio(): void
@@ -114,7 +115,7 @@ class PanelTest extends TestCase
         $this->patch("/panel/mensajes/{$mensaje->id}", ['estado' => 'archivado', 'nota' => 'Llamar el lunes']);
         $this->assertSame(['archivado', 'Llamar el lunes'], [$mensaje->fresh()->estado, $mensaje->fresh()->nota]);
 
-        $this->delete("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('inicio').'#gestion');
+        $this->delete("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('panel'));
         $this->assertSame([0, 0], [Mensaje::count(), Correo::count()]);
     }
 
