@@ -1,5 +1,5 @@
 # Imagen de producción. Sirve para la Raspberry (arm64) y para un PC (amd64).
-FROM composer:2 AS dependencias
+FROM --platform=$BUILDPLATFORM composer:2 AS dependencias
 WORKDIR /app
 COPY . .
 RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --classmap-authoritative
