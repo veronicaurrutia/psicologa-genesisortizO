@@ -1,0 +1,51 @@
+# Todo lleva el nombre genesis-ortiz: red, volumen y contenedores propios, separados de los otros sitios.
+name: genesis-ortiz
+
+services:
+  web:
+    image: genesis-ortiz:actual # la etiqueta la mueve genesis.sh
+    pull_policy: never
+    restart: unless-stopped
+    env_file: web.env
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: genesis_ortiz
+      DB_USERNAME: genesis
+      DB_PASSWORD: ${DB_PASSWORD:?falta en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PUERTO:?falta en .env}:8080" # solo se llega desde la propia Raspberry
+    mem_limit: 384m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: &registro
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF --mysqlx=OFF --disable-log-bin
+    environment:
+      MYSQL_DATABASE: genesis_ortiz
+      MYSQL_USER: genesis
+      MYSQL_PASSWORD: ${DB_PASSWORD:?falta en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?falta en .env}
+    volumes:
+      - datos:/var/lib/mysql # sin "ports": la base no se ve desde afuera
+    healthcheck:
+      test: mysqladmin ping -h 127.0.0.1 -u genesis --password="$$MYSQL_PASSWORD" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 640m
+    security_opt: ["no-new-privileges:true"]
+    logging: *registro
+
+volumes:
+  datos:

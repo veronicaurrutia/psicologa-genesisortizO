@@ -1,0 +1,65 @@
+name: Probar y publicar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGEN_PUBLICA: ghcr.io/veronicaurrutia/psicologa-genesisortizo
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: composer run setup
+      - run: php artisan test
+
+  # Se construye en ARM, igual que la Raspberry, y se instala con el mismo script que se usa allá.
+  imagen:
+    needs: pruebas
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    services:
+      registro:
+        image: registry:3
+        ports: ["127.0.0.1:5000:5000"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Construir
+        run: |
+          docker build -t localhost:5000/genesis:latest \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+          docker push localhost:5000/genesis:latest
+      - name: Instalar y respaldar como en la Raspberry
+        run: |
+          sudo env IMAGEN=localhost:5000/genesis:latest SIN_TIMERS=1 deploy/genesis.sh instalar
+          sudo env SIN_TIMERS=1 deploy/genesis.sh respaldar
+          curl -fsS http://127.0.0.1:8095/ | grep -q Genesis
+      - name: Publicar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for etiqueta in "$GITHUB_SHA" latest; do
+            docker tag localhost:5000/genesis:latest "$IMAGEN_PUBLICA:$etiqueta"
+            docker push "$IMAGEN_PUBLICA:$etiqueta"
+          done
