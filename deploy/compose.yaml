@@ -1,0 +1,49 @@
+# Todo lleva el nombre genesis-ortiz: red, volumen y contenedores propios, separados de los otros sitios.
+name: genesis-ortiz
+
+services:
+  web:
+    image: genesis-ortiz:actual # la etiqueta la mueve genesis.sh
+    pull_policy: never
+    restart: unless-stopped
+    env_file: web.env
+    environment:
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_PORT: "3306"
+      <<: &base
+        DB_DATABASE: genesis_ortiz
+        DB_USERNAME: genesis
+        DB_PASSWORD: ${DB_PASSWORD:?falta en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PUERTO:?falta en .env}:8080" # solo se llega desde la propia Raspberry
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: &registro
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  db:
+    image: genesis-ortiz:db
+    pull_policy: never
+    restart: unless-stopped
+    environment: *base
+    volumes:
+      - datos:/var/lib/mysql # sin "ports": la base no se ve desde afuera
+    healthcheck:
+      test: MYSQL_PWD="$$DB_PASSWORD" mariadb -h 127.0.0.1 -u "$$DB_USERNAME" "$$DB_DATABASE" -e "SELECT 1"
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *registro
+
+volumes:
+  datos:

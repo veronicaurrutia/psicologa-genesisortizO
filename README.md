@@ -70,6 +70,8 @@ clave normal.
 
 ## Antes de publicarla
 
+Para instalarla en la Raspberry con Docker, sigue [`deploy/README.md`](deploy/README.md), que ya incluye estos puntos.
+
 - El hosting necesita PHP 8.3, MySQL y HTTPS. Netlify no sirve para esta versión.
 - En el `.env` del servidor: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con https y `SESSION_SECURE_COOKIE=true`.
 - Activa copias de seguridad de la base de datos y guarda `APP_KEY` aparte.

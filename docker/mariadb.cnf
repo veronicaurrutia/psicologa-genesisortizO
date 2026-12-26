@@ -1,0 +1,15 @@
+[mariadbd]
+datadir = /var/lib/mysql/datos
+bind-address = 0.0.0.0
+skip-name-resolve
+skip-log-bin
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# La Raspberry tiene 1 GB y lo comparte con otro sitio.
+performance-schema = OFF
+max-connections = 20
+innodb-buffer-pool-size = 48M
+innodb-log-file-size = 32M
+key-buffer-size = 4M
+aria-pagecache-buffer-size = 8M
