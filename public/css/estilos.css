@@ -99,6 +99,11 @@ header form { display: contents; }
 .filas li { border-bottom: 2px solid var(--campo); }
 .filas a { display: grid; grid-template-columns: minmax(0, 13rem) 7.5rem minmax(0, 1fr) auto; gap: 4px 18px; align-items: baseline; padding: 16px 10px; text-decoration: none; }
 .filas a:hover { background: var(--campo); }
+.filas.cuentas a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+.rol { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin-top: 10px; cursor: pointer; }
+.rol input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--tinta); }
+fieldset { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 700; }
 .filas time { color: var(--texto); font-size: .9rem; }
 .resumen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vacio { padding: 24px 10px; }
@@ -117,6 +122,7 @@ details p { margin-top: 12px; }
   .inicio, .panel, .formulario, .dos { grid-template-columns: minmax(0, 1fr); }
   .formulario .campo:first-of-type { margin-top: 12px; }
   .filas a { grid-template-columns: minmax(0, 1fr) auto; }
+  .filas.cuentas a { grid-template-columns: minmax(0, 1fr) auto; }
   .filas .resumen { grid-column: 1 / -1; }
   .filas time { grid-column: 1 / -1; }
   .inicio { grid-template-areas: "texto" "tarjeta" "planta"; grid-template-rows: none; }

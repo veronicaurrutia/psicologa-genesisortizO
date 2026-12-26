@@ -13,8 +13,14 @@
         <x-logo />
         @auth
             <nav aria-label="Panel">
-                <a class="suelto" href="{{ route('panel') }}">Mensajes</a>
-                <a class="suelto" href="{{ route('panel.correos') }}">Correos</a>
+                @can('ver-mensajes')
+                    <a class="suelto" href="{{ route('panel') }}">Mensajes</a>
+                    <a class="suelto" href="{{ route('panel.correos') }}">Correos</a>
+                @endcan
+                @can('gestionar-usuarios')
+                    <a class="suelto" href="{{ route('panel.usuarios') }}">Usuarios</a>
+                @endcan
+                <a class="suelto" href="{{ route('panel.clave') }}">Mi clave</a>
                 <form method="post" action="{{ route('salir') }}">@csrf<button class="suelto">Salir</button></form>
             </nav>
         @endauth

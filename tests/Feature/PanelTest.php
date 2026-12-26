@@ -57,13 +57,14 @@ class PanelTest extends TestCase
         $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'clave-de-prueba'])->assertRedirect(route('panel'));
         $this->assertAuthenticatedAs($usuario);
         $this->post('/panel/salir')->assertRedirect(route('login'));
-        $this->assertGuest();
+        $this->assertGuest('web');
+        $this->app['auth']->shouldUse('web');
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'otra']);
         }
         $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'clave-de-prueba']);
-        $this->assertGuest();
+        $this->assertGuest('web');
     }
 
     public function test_muestra_filtra_y_escapa_los_mensajes(): void
@@ -124,12 +125,13 @@ class PanelTest extends TestCase
         $this->artisan('panel:usuario')
             ->expectsQuestion('Nombre', 'Genesis')
             ->expectsQuestion('Correo para entrar', 'genesis@example.com')
+            ->expectsQuestion('Rol', 'administradora')
             ->expectsQuestion('Clave (12 letras o más)', 'php artisan serve')
             ->expectsQuestion('Repite la clave', 'otra cosa')
             ->expectsQuestion('Clave (12 letras o más)', 'clave-larga-de-prueba')
             ->expectsQuestion('Repite la clave', 'clave-larga-de-prueba')
             ->assertSuccessful();
 
-        $this->assertTrue(auth()->attempt(['email' => 'genesis@example.com', 'password' => 'clave-larga-de-prueba']));
+        $this->assertTrue(auth()->attempt(['email' => 'genesis@example.com', 'password' => 'clave-larga-de-prueba', 'rol' => 'administradora']));
     }
 }

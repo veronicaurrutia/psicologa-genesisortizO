@@ -10,7 +10,7 @@ Necesitas PHP 8.3 o superior y Composer. También MySQL 8. No hace falta Node.
 ```bash
 composer run setup
 php artisan migrate         # crea la base genesis_ortiz y sus tablas
-php artisan panel:usuario   # crea la cuenta de Genesis, o le cambia la clave
+php artisan panel:usuario   # crea una cuenta del panel, o le cambia el rol y la clave
 php artisan serve
 ```
 
@@ -41,8 +41,9 @@ El botón "Ver horas disponibles" abre la agenda de Genesis en Medilink. Los hor
 | --- | --- |
 | `mensajes` | Nombre, correo, teléfono, mensaje, estado y nota interna |
 | `correos` | Cada correo que envía la página: destinatario, asunto, texto, estado y error si falló |
+| `personal_access_tokens` | Tabla de Sanctum, sin uso por ahora |
 | `clics` | Toques en Medilink, WhatsApp y correo, sin guardar quién los hizo |
-| `users` | La cuenta de Genesis, con la clave protegida |
+| `users` | Cuentas del panel con su rol, con la clave protegida |
 
 El mensaje, la nota y el texto de los correos se guardan cifrados con `APP_KEY`. Si esa clave se pierde o cambia, no se
 pueden volver a leer: guarda una copia en un lugar seguro y no corras `php artisan key:generate` sobre una base con datos.
@@ -52,8 +53,19 @@ Lo que alguien escribe por WhatsApp o desde su propio correo no pasa por la pág
 
 ## Quién ve qué
 
-Los pacientes nunca inician sesión: ven la página, reservan y dejan su mensaje. Genesis ve los mensajes en `/panel`, con
-su clave. La página principal es igual para todos y no muestra ningún enlace al panel.
+Los pacientes nunca inician sesión: ven la página, reservan y dejan su mensaje. La página principal es igual para todos
+y no muestra ningún enlace al panel. En `/panel` cada cuenta tiene un rol:
+
+| Rol | Puede |
+| --- | --- |
+| Psicóloga | Ver, responder y borrar mensajes, y ver los correos |
+| Administradora | Crear cuentas, asignar roles y cambiar claves. No ve los mensajes |
+
+Los roles están en `app/Enums/Rol.php` y sus permisos en `app/Providers/AppServiceProvider.php`. La entrada usa Laravel
+Sanctum con la sesión del navegador; no se crean tokens de API. Al cambiar una clave se cierran las sesiones abiertas en
+otros equipos.
+
+La primera administradora se crea con `php artisan panel:usuario`. Las demás cuentas se crean desde el panel.
 
 ## Enviar correos de verdad
 

@@ -16,7 +16,7 @@ class SesionController extends Controller
             ['email.required' => 'Escribe tu correo.', 'password.required' => 'Escribe tu clave.'],
         );
 
-        if (! Auth::attempt($datos, $request->boolean('recordar'))) {
+        if (! Auth::guard('web')->attempt($datos, $request->boolean('recordar'))) {
             throw ValidationException::withMessages(['email' => 'El correo o la clave no coinciden.']);
         }
 
@@ -27,7 +27,7 @@ class SesionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
