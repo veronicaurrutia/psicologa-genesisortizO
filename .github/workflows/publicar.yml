@@ -60,7 +60,7 @@ jobs:
           genesis() { sudo env IMAGEN=localhost:5000/genesis SIN_TIMERS=1 DOCKER_DEFAULT_PLATFORM="$DOCKER_DEFAULT_PLATFORM" deploy/genesis.sh "$1"; }
           genesis instalar
           genesis respaldar
-          curl -fsS http://127.0.0.1:8095/ | grep -q Genesis
+          curl -fsS http://127.0.0.1:8095/ | grep -q Ortiz
       - name: Publicar
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
