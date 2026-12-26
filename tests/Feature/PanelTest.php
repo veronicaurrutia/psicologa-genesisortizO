@@ -30,7 +30,6 @@ class PanelTest extends TestCase
         $correo = $mensaje->correos()->create(['tipo' => 'aviso', 'para' => 'a@example.com', 'asunto' => 'a', 'cuerpo' => 'a']);
 
         $this->get('/panel')->assertRedirect(route('login'));
-        $this->get('/panel/correos')->assertRedirect(route('login'));
         $this->get("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('login'));
         $this->patch("/panel/mensajes/{$mensaje->id}", ['estado' => 'archivado'])->assertRedirect(route('login'));
         $this->post("/panel/mensajes/{$mensaje->id}/responder", ['respuesta' => 'x'])->assertRedirect(route('login'));
@@ -40,13 +39,23 @@ class PanelTest extends TestCase
         $this->assertSame('nuevo', $mensaje->fresh()->estado);
     }
 
+    public function test_los_pacientes_no_ven_la_seccion_ni_como_entrar(): void
+    {
+        $mensaje = $this->mensaje();
+
+        foreach (['/', "/?mensaje={$mensaje->id}", '/?correos=1', '/?buscar=Ana'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Deja tu mensaje')
+                ->assertDontSee('Tus mensajes')->assertDontSee('Ana Pérez')->assertDontSee('/panel');
+        }
+    }
+
     public function test_entra_con_la_clave_y_frena_los_intentos(): void
     {
         $usuario = User::factory()->create(['password' => 'clave-de-prueba']);
 
         $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'clave-de-prueba'])->assertRedirect(route('panel'));
         $this->assertAuthenticatedAs($usuario);
-        $this->post('/panel/salir')->assertRedirect(route('login'));
+        $this->post('/panel/salir')->assertRedirect(route('inicio'));
         $this->assertGuest();
 
         for ($i = 0; $i < 5; $i++) {
@@ -62,11 +71,12 @@ class PanelTest extends TestCase
         $mensaje = $this->mensaje();
         $this->mensaje('Luis Soto')->update(['estado' => 'archivado']);
 
-        $this->get('/panel')->assertOk()->assertSee('Ana Pérez')->assertSee('Luis Soto')
+        $this->get('/')->assertOk()->assertSee('Tus mensajes')->assertSee('Pide tu hora')->assertSee('Ana Pérez')->assertSee('Luis Soto')
             ->assertHeader('Cache-Control', 'no-store, private');
-        $this->get('/panel?estado=nuevo')->assertSee('Ana Pérez')->assertDontSee('Luis Soto');
-        $this->get('/panel?buscar=Luis')->assertSee('Luis Soto')->assertDontSee('Ana Pérez');
-        $this->get("/panel/mensajes/{$mensaje->id}")->assertOk()->assertSee('&lt;b&gt;Hola', false);
+        $this->get('/?estado=nuevo')->assertSee('Ana Pérez')->assertDontSee('Luis Soto');
+        $this->get('/?buscar=Luis')->assertSee('Luis Soto')->assertDontSee('Ana Pérez');
+        $this->get("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('inicio', ['mensaje' => $mensaje->id]).'#gestion');
+        $this->get("/?mensaje={$mensaje->id}")->assertOk()->assertSee('&lt;b&gt;Hola', false);
     }
 
     public function test_responde_y_guarda_la_respuesta(): void
@@ -80,7 +90,7 @@ class PanelTest extends TestCase
         $this->assertSame('respondido', $mensaje->fresh()->estado);
         $this->assertSame(['respuesta', 'Hola, Ana.', 'ana@example.com'], [Correo::sole()->tipo, Correo::sole()->cuerpo, Correo::sole()->para]);
         Mail::assertSent(CorreoGuardado::class, fn ($m) => $m->hasTo('ana@example.com') && $m->hasReplyTo(config('agenda.correo')));
-        $this->get('/panel/correos')->assertOk()->assertSee('Hola, Ana.');
+        $this->get('/?correos=1')->assertOk()->assertSee('Hola, Ana.');
     }
 
     public function test_reintenta_solo_lo_que_no_salio(): void
@@ -105,7 +115,7 @@ class PanelTest extends TestCase
         $this->patch("/panel/mensajes/{$mensaje->id}", ['estado' => 'archivado', 'nota' => 'Llamar el lunes']);
         $this->assertSame(['archivado', 'Llamar el lunes'], [$mensaje->fresh()->estado, $mensaje->fresh()->nota]);
 
-        $this->delete("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('panel'));
+        $this->delete("/panel/mensajes/{$mensaje->id}")->assertRedirect(route('inicio').'#gestion');
         $this->assertSame([0, 0], [Mensaje::count(), Correo::count()]);
     }
 
@@ -113,8 +123,11 @@ class PanelTest extends TestCase
     {
         $this->artisan('panel:usuario')
             ->expectsQuestion('Nombre', 'Genesis')
-            ->expectsQuestion('Correo para entrar al panel', 'genesis@example.com')
+            ->expectsQuestion('Correo para entrar', 'genesis@example.com')
+            ->expectsQuestion('Clave (12 letras o más)', 'php artisan serve')
+            ->expectsQuestion('Repite la clave', 'otra cosa')
             ->expectsQuestion('Clave (12 letras o más)', 'clave-larga-de-prueba')
+            ->expectsQuestion('Repite la clave', 'clave-larga-de-prueba')
             ->assertSuccessful();
 
         $this->assertTrue(auth()->attempt(['email' => 'genesis@example.com', 'password' => 'clave-larga-de-prueba']));

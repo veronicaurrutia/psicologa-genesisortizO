@@ -4,6 +4,10 @@
     <div class="primera">
         @include('partials.encabezado')
 
+        @isset($gestion)
+            @include('partials.gestion')
+        @endisset
+
         <main class="ancho inicio">
             <div class="texto">
                 <h1>Pide tu hora con Genesis Ortiz</h1>
@@ -23,5 +27,7 @@
 
 @push('scripts')
     <script src="{{ asset('js/letra.js') }}"></script>
-    <script src="{{ asset('js/clics.js') }}" data-ruta="{{ route('clic', absolute: false) }}" data-token="{{ csrf_token() }}"></script>
+    @guest
+        <script src="{{ asset('js/clics.js') }}" data-ruta="{{ route('clic', absolute: false) }}" data-token="{{ csrf_token() }}"></script>
+    @endguest
 @endpush

@@ -2,30 +2,27 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
+
+use function Laravel\Prompts\error;
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
 
 Artisan::command('panel:usuario', function () {
-    $datos = [
-        'name' => $this->ask('Nombre'),
-        'email' => $this->ask('Correo para entrar al panel'),
-        'password' => $this->secret('Clave (12 letras o más)'),
-    ];
+    $nombre = text('Nombre', required: 'Escribe un nombre.');
+    $correo = text('Correo para entrar', required: 'Escribe un correo.',
+        validate: fn (string $valor) => filter_var($valor, FILTER_VALIDATE_EMAIL) ? null : 'El correo no es válido.');
 
-    $revision = Validator::make($datos, [
-        'name' => ['required', 'max:255'],
-        'email' => ['required', 'email', 'max:255'],
-        'password' => ['required', Password::min(12)],
-    ], ['required' => 'Falta un dato.', 'email' => 'El correo no es válido.', 'password.min' => 'La clave debe tener 12 letras o más.']);
+    while (true) {
+        $clave = password('Clave (12 letras o más)', required: 'Escribe una clave.',
+            validate: fn (string $valor) => mb_strlen($valor) >= 12 ? null : 'La clave debe tener 12 letras o más.');
 
-    if ($revision->fails()) {
-        $this->error($revision->errors()->first());
+        if (password('Repite la clave') === $clave) {
+            break;
+        }
 
-        return 1;
+        error('Las claves no son iguales. Escríbelas de nuevo.');
     }
 
-    User::updateOrCreate(['email' => $datos['email']], $datos);
+    User::updateOrCreate(['email' => $correo], ['name' => $nombre, 'password' => $clave]);
     $this->info('Listo. Ya puedes entrar en '.route('login'));
-
-    return 0;
-})->purpose('Crear una cuenta para el panel, o cambiarle la clave');
+})->purpose('Crear la cuenta de Genesis, o cambiarle la clave');
