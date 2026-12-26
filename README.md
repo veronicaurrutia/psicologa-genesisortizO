@@ -39,7 +39,7 @@ El botón "Ver horas disponibles" abre la agenda de Genesis en Medilink. Los hor
 
 | Tabla | Contenido |
 | --- | --- |
-| `mensajes` | Nombre, correo, teléfono, mensaje, estado, nota interna y fecha en que aceptó la privacidad |
+| `mensajes` | Nombre, correo, teléfono, mensaje, estado y nota interna |
 | `correos` | Cada correo que envía la página: destinatario, asunto, texto, estado y error si falló |
 | `clics` | Toques en Medilink, WhatsApp y correo, sin guardar quién los hizo |
 | `users` | La cuenta de Genesis, con la clave protegida |
@@ -67,7 +67,6 @@ clave normal.
 - El hosting necesita PHP 8.3, MySQL y HTTPS. Netlify no sirve para esta versión.
 - En el `.env` del servidor: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con https y `SESSION_SECURE_COOKIE=true`.
 - Activa copias de seguridad de la base de datos y guarda `APP_KEY` aparte.
-- Genesis debe revisar el texto de `resources/views/privacidad.blade.php`.
 - Nunca subas `.env` ni datos de pacientes: el repositorio es público.
 
 ## Pruebas

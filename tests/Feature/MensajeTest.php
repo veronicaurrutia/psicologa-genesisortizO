@@ -20,7 +20,6 @@ class MensajeTest extends TestCase
         'correo' => 'ana@example.com',
         'telefono' => '+56 9 1234 5678',
         'mensaje' => 'Quiero pedir una hora.',
-        'acepta' => '1',
     ];
 
     public function test_guarda_el_mensaje_cifrado_y_avisa_a_genesis(): void
@@ -32,7 +31,6 @@ class MensajeTest extends TestCase
         $mensaje = Mensaje::sole();
         $this->assertSame('Quiero pedir una hora.', $mensaje->mensaje);
         $this->assertSame('nuevo', $mensaje->estado);
-        $this->assertNotNull($mensaje->acepto_privacidad_en);
         $this->assertStringNotContainsString('hora', DB::table('mensajes')->value('mensaje'));
 
         $correo = Correo::sole();
@@ -64,9 +62,9 @@ class MensajeTest extends TestCase
         $this->assertStringNotContainsString('otro.example', Correo::sole()->cuerpo);
     }
 
-    public function test_exige_los_datos_y_el_consentimiento(): void
+    public function test_exige_los_datos(): void
     {
-        $this->post('/mensajes', [])->assertSessionHasErrors(['nombre', 'correo', 'mensaje', 'acepta']);
+        $this->post('/mensajes', [])->assertSessionHasErrors(['nombre', 'correo', 'mensaje']);
         $this->assertSame(0, Mensaje::count());
     }
 

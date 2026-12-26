@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nombre', 'correo', 'telefono', 'mensaje', 'nota', 'estado', 'acepto_privacidad_en'])]
+#[Fillable(['nombre', 'correo', 'telefono', 'mensaje', 'nota', 'estado'])]
 class Mensaje extends Model
 {
     public const ESTADOS = ['nuevo' => 'Nuevo', 'respondido' => 'Respondido', 'archivado' => 'Archivado'];
@@ -19,7 +19,6 @@ class Mensaje extends Model
         return [
             'mensaje' => 'encrypted',
             'nota' => 'encrypted',
-            'acepto_privacidad_en' => 'datetime',
         ];
     }
 

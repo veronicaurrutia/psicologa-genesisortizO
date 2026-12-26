@@ -8,7 +8,6 @@ use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', InicioController::class)->name('inicio');
-Route::view('/privacidad', 'privacidad')->name('privacidad');
 Route::post('/mensajes', [MensajeController::class, 'store'])->middleware('throttle:mensajes')->name('mensajes');
 Route::post('/clic', [ClicController::class, 'store'])->middleware('throttle:60,1')->name('clic');
 

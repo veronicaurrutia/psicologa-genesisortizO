@@ -14,7 +14,6 @@ class MensajeRequest extends FormRequest
             'correo' => ['required', 'string', 'email', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s-]{8,}$/'],
             'mensaje' => ['required', 'string', 'max:2000'],
-            'acepta' => ['accepted'],
         ];
     }
 
@@ -31,7 +30,6 @@ class MensajeRequest extends FormRequest
             'telefono.max' => 'El teléfono es muy largo.',
             'mensaje.required' => 'Escribe tu mensaje.',
             'mensaje.max' => 'El mensaje es muy largo. Puedes usar hasta 2.000 letras.',
-            'acepta.accepted' => 'Marca esta casilla para poder enviar tu mensaje.',
         ];
     }
 

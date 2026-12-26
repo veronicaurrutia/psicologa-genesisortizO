@@ -20,7 +20,6 @@ class PanelTest extends TestCase
             'nombre' => $nombre,
             'correo' => 'ana@example.com',
             'mensaje' => '<b>Hola</b>',
-            'acepto_privacidad_en' => now(),
         ]);
     }
 

@@ -15,7 +15,7 @@
             <p>Entra para ver tus mensajes. Si buscas pedir una hora, <a href="{{ route('inicio') }}">vuelve a la página</a>.</p>
             <x-campo nombre="email" etiqueta="Correo" tipo="email" autocomplete="username" required />
             <x-campo nombre="password" etiqueta="Clave" tipo="password" autocomplete="current-password" required />
-            <label class="acepta">
+            <label class="casilla">
                 <input type="checkbox" name="recordar" value="1" checked>
                 <span>Mantener abierta en este equipo. Desmárcala si no es tuyo.</span>
             </label>

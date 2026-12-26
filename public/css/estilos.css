@@ -72,18 +72,13 @@ footer { padding-block: 26px 34px; }
 .campo .ayuda { margin-top: 0; }
 [aria-invalid] { border-color: var(--falta) !important; }
 .falta { margin-top: 6px; color: var(--falta); font-weight: 700; }
-.acepta { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; margin-top: 20px; cursor: pointer; }
-.acepta input { width: 28px; height: 28px; margin: 0; accent-color: var(--tinta); }
+.casilla { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; margin-top: 20px; cursor: pointer; }
+.casilla input { width: 28px; height: 28px; margin: 0; accent-color: var(--tinta); }
 .trampa { position: absolute; left: -9999px; }
-footer p + p { margin-top: 10px; }
 .formulario { margin-top: clamp(20px, 3vw, 40px); margin-bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 8px clamp(28px, 5vw, 72px); }
 .formulario p { margin-top: 12px; }
 .formulario .falta { margin-top: 6px; }
 .formulario .campo:first-of-type { margin-top: 0; }
-
-/* Privacidad */
-.lectura { max-width: 44rem; padding-bottom: 32px; }
-.lectura h2 { margin: 28px 0 8px; font-size: 1.5rem; }
 
 /* Sección que solo ve Genesis */
 .gestion { padding-bottom: 32px; }

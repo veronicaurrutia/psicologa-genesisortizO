@@ -13,10 +13,7 @@ class MensajeController extends Controller
     {
         // "sitio" está oculto en la página: solo lo llenan los robots.
         if (! $request->filled('sitio')) {
-            $mensaje = Mensaje::create([
-                ...$request->safe()->except('acepta'),
-                'acepto_privacidad_en' => now(),
-            ]);
+            $mensaje = Mensaje::create($request->validated());
             $correos->avisar($mensaje);
         }
 
