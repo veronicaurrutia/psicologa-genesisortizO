@@ -2,6 +2,7 @@
 :root {
   --tinta: #33463a;         /* textos, botones y tarjeta de contacto */
   --campo: #e5ebdd;         /* tarjetas y detalles verdes */
+  --hoja: #71866a;          /* hoja verde del logo */
   --hoja-clara: #c3cfb6;    /* números de los pasos */
   --calido: #e3beb4;        /* acento: rosa palo */
   --papel: #ffffff;         /* fondo de la página */

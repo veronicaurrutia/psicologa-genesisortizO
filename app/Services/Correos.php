@@ -30,7 +30,7 @@ class Correos
         return $this->enviar($mensaje->correos()->create([
             'tipo' => 'respuesta',
             'para' => $mensaje->correo,
-            'asunto' => 'Respuesta de Genesis Ortiz, psicóloga',
+            'asunto' => 'Respuesta de Génesis Ortiz, psicóloga',
             'cuerpo' => $respuesta,
         ]));
     }

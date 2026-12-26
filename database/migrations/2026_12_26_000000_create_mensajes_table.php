@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('correo')->index();
             $table->string('telefono', 30)->nullable();
             $table->text('mensaje'); // cifrado
-            $table->text('nota')->nullable(); // cifrada, solo la ve Genesis
+            $table->text('nota')->nullable(); // cifrada, solo la ve Génesis
             $table->string('estado', 20)->default('nuevo')->index();
             $table->timestamp('acepto_privacidad_en');
             $table->timestamps();
