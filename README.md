@@ -45,7 +45,8 @@ El botón "Ver horas disponibles" abre la agenda de Genesis en Medilink. Los hor
 | `users` | Cuentas del panel, con la clave protegida |
 
 El mensaje, la nota y el texto de los correos se guardan cifrados con `APP_KEY`. Si esa clave se pierde o cambia, no se
-pueden volver a leer: guarda una copia en un lugar seguro.
+pueden volver a leer: guarda una copia en un lugar seguro y no corras `php artisan key:generate` sobre una base con datos.
+`composer run setup` se puede repetir, porque conserva la clave que ya existe.
 
 Lo que alguien escribe por WhatsApp o desde su propio correo no pasa por la página, así que no queda guardado aquí.
 
