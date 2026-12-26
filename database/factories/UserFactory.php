@@ -33,6 +33,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function genesis(): static
+    {
+        return $this->state(['email' => config('agenda.correo')]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

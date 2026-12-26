@@ -17,9 +17,11 @@
     </div>
 
     @include('partials.contacto')
+    @include('partials.mensaje')
     @include('partials.pie')
 @endsection
 
 @push('scripts')
     <script src="{{ asset('js/letra.js') }}"></script>
+    <script src="{{ asset('js/clics.js') }}" data-ruta="{{ route('clic', absolute: false) }}" data-token="{{ csrf_token() }}"></script>
 @endpush

@@ -8,6 +8,6 @@
         <li><span><b>Confirma tu reserva.</b></span></li>
     </ol>
 
-    <a class="boton" target="_blank" rel="noopener" href="{{ config('agenda.url') }}">Ver horas disponibles</a>
+    <a class="boton" data-clic="medilink" target="_blank" rel="noopener" href="{{ config('agenda.url') }}">Ver horas disponibles</a>
     <p class="nota">Se abre en Medilink, el sistema de agenda de {{ config('agenda.nombre') }}.</p>
 </section>
