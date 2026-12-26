@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  DOCKER_DEFAULT_PLATFORM: linux/arm/v7
   IMAGEN_PUBLICA: ghcr.io/veronicaurrutia/psicologa-genesisortizo
 
 jobs:
@@ -26,11 +27,11 @@ jobs:
       - run: composer run setup
       - run: php artisan test
 
-  # Se construye en ARM, igual que la Raspberry, y se instala con el mismo script que se usa allá.
+  # Se construye para ARM de 32 bits, igual que la Raspberry, y se instala con el mismo script que se usa allá.
   imagen:
     needs: pruebas
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -42,16 +43,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Emular ARM
+        run: docker run --privileged --rm --platform linux/amd64 tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm
       - name: Construir
         run: |
-          docker build -t localhost:5000/genesis:latest \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
-          docker push localhost:5000/genesis:latest
+          construir() {
+            docker build --target "$1" -t "localhost:5000/genesis:$2" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+            docker push "localhost:5000/genesis:$2"
+          }
+          construir db db
+          construir web latest
       - name: Instalar y respaldar como en la Raspberry
         run: |
-          sudo env IMAGEN=localhost:5000/genesis:latest SIN_TIMERS=1 deploy/genesis.sh instalar
-          sudo env SIN_TIMERS=1 deploy/genesis.sh respaldar
+          genesis() { sudo env IMAGEN=localhost:5000/genesis SIN_TIMERS=1 DOCKER_DEFAULT_PLATFORM="$DOCKER_DEFAULT_PLATFORM" deploy/genesis.sh "$1"; }
+          genesis instalar
+          genesis respaldar
           curl -fsS http://127.0.0.1:8095/ | grep -q Genesis
       - name: Publicar
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -59,7 +67,10 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for etiqueta in "$GITHUB_SHA" latest; do
-            docker tag localhost:5000/genesis:latest "$IMAGEN_PUBLICA:$etiqueta"
-            docker push "$IMAGEN_PUBLICA:$etiqueta"
-          done
+          publicar() {
+            docker tag "localhost:5000/genesis:$1" "$IMAGEN_PUBLICA:$2"
+            docker push "$IMAGEN_PUBLICA:$2"
+          }
+          publicar db db
+          publicar latest "$GITHUB_SHA"
+          publicar latest latest

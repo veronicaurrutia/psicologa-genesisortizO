@@ -6,7 +6,7 @@ No cambia los otros sitios ni reinicia Docker.
 | Pieza | Qué hace |
 | --- | --- |
 | `web` | Laravel con Apache, solo en `127.0.0.1:8095` |
-| `db` | MySQL 8.4, sin puerto hacia afuera |
+| `db` | MariaDB 10.11, sin puerto hacia afuera. MySQL no tiene versión para ARM de 32 bits |
 | `genesis-ortiz-actualizar.timer` | Cada 5 minutos busca una versión nueva |
 | `genesis-ortiz-respaldar.timer` | Cada noche a las 03:30 guarda un respaldo |
 
@@ -19,23 +19,26 @@ No cambia los otros sitios ni reinicia Docker.
 GitHub nunca entra a la Raspberry, así que no hay claves del servidor en GitHub. Tampoco hay un runner propio, porque en
 un repositorio público podría ejecutar código de otra persona.
 
-Los cambios en esta carpeta no llegan solos: en la Raspberry corre `git pull` y luego `deploy/genesis.sh instalar`.
+Los cambios en esta carpeta y en la base de datos no llegan solos: repite los comandos de "Instalar". Se puede hacer las
+veces que quieras, porque conserva la configuración y los datos.
 
 ## Instalar
 
-Requisitos: sistema de 64 bits, Docker con `compose`, 700 MB de memoria libre y 4 GB de disco. El script los revisa y se
-detiene si falta algo.
-
-La primera vez, GitHub deja la imagen privada. En el perfil de GitHub, pestaña *Packages*, abre
-`psicologa-genesisortizo`, entra a *Package settings* y en *Change visibility* elige *Public*. No se puede volver a privada;
-contiene lo mismo que este repositorio, sin claves ni datos.
+Requisitos: Docker con `compose`, 500 MB de memoria disponible y 4 GB de disco. El script los revisa y se detiene si falta
+algo. No hace falta `git`.
 
 ```bash
-git clone https://github.com/veronicaurrutia/psicologa-genesisortizO.git /opt/genesis-ortiz
+mkdir -p /opt/genesis-ortiz
+curl -fsSL https://github.com/veronicaurrutia/psicologa-genesisortizO/archive/refs/heads/main.tar.gz | tar xz --strip-components=1 -C /opt/genesis-ortiz
 cd /opt/genesis-ortiz/deploy
 ./genesis.sh instalar
 docker compose exec web php artisan panel:clave   # clave de Genesis para /panel
 ```
+
+Si GitHub todavía no publica la imagen, el script la construye en el mismo equipo. Para que las siguientes versiones lleguen
+solas, la imagen debe ser pública, y GitHub la crea privada: en tu perfil, pestaña *Packages*, abre
+`psicologa-genesisortizo`, entra a *Package settings* y en *Change visibility* elige *Public*. No se puede volver a privada;
+contiene lo mismo que este repositorio, sin claves ni datos.
 
 Si el puerto 8095 está ocupado: `PUERTO=8096 ./genesis.sh instalar`.
 
@@ -48,7 +51,15 @@ En `deploy/web.env` pon `APP_URL` con la dirección https y `MAIL_PASSWORD` con 
 Después corre `./genesis.sh aplicar`. Sin `MAIL_PASSWORD`, los mensajes se guardan igual y el panel muestra los correos como
 fallidos.
 
-El proxy o túnel debe apuntar a `http://127.0.0.1:8095`, conservar el nombre del sitio (`Host`) y mandar
+Con Tailscale, este comando la publica en el puerto 8443 sin cambiar lo que ya esté en el 443:
+
+```bash
+tailscale funnel --bg --https=8443 http://127.0.0.1:8095
+```
+
+Para quitarla: `tailscale funnel --https=8443 off`. Crea antes la clave de Genesis.
+
+Otro proxy o túnel debe apuntar a `http://127.0.0.1:8095`, conservar el nombre del sitio (`Host`) y mandar
 `X-Forwarded-For` y `X-Forwarded-Proto`.
 
 ## Respaldos
@@ -59,7 +70,7 @@ carpeta **y** `deploy/web.env`: sin su `APP_KEY` los mensajes no se pueden leer.
 Para restaurar uno, que reemplaza lo que haya en la base:
 
 ```bash
-zcat respaldos/ARCHIVO.sql.gz | docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u genesis genesis_ortiz'
+zcat respaldos/ARCHIVO.sql.gz | docker compose exec -T db sh -c 'MYSQL_PWD="$DB_PASSWORD" mariadb -h 127.0.0.1 -u "$DB_USERNAME" "$DB_DATABASE"'
 ```
 
 ## Otros comandos

@@ -1,4 +1,5 @@
 #!/bin/sh
 set -e
 php artisan config:cache --quiet
-exec docker-php-entrypoint "$@"
+. /etc/apache2/envvars
+exec "$@"

@@ -6,7 +6,7 @@ umask 077
 cd "$(dirname "$(readlink -f "$0")")"
 
 LOCAL=genesis-ortiz
-IMAGEN=${IMAGEN:-ghcr.io/veronicaurrutia/psicologa-genesisortizo:latest}
+IMAGEN=${IMAGEN:-ghcr.io/veronicaurrutia/psicologa-genesisortizo}
 FUENTE=https://github.com/veronicaurrutia/psicologa-genesisortizO
 
 fin() { echo "ERROR: $*" >&2; exit 1; }
@@ -20,10 +20,6 @@ revisar_equipo() {
     for programa in ss curl flock; do
         command -v "$programa" >/dev/null || fin "falta el programa $programa."
     done
-    case "$(docker version -f '{{.Server.Arch}}')" in
-        arm64 | amd64) ;;
-        *) fin "MySQL necesita un sistema de 64 bits y este es de 32." ;;
-    esac
 }
 
 crear_configuracion() {
@@ -36,12 +32,12 @@ crear_configuracion() {
     local puerto=${PUERTO:-8095} memoria disco
     ss -Hltn | awk '{print $4}' | grep -q ":$puerto\$" && fin "el puerto $puerto está ocupado. Prueba con otro: PUERTO=8096 $0 instalar"
     memoria=$(awk '/^MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)
-    [ "$memoria" -ge 700 ] || fin "quedan $memoria MB de memoria libre y hacen falta 700 para no afectar al otro sitio."
+    [ "$memoria" -ge 500 ] || fin "quedan $memoria MB de memoria libre y hacen falta 500 para no afectar al otro sitio."
     disco=$(df -Pm "$(docker info -f '{{.DockerRootDir}}')" | awk 'NR==2 {print $4}')
     [ "$disco" -ge 4000 ] || fin "quedan $disco MB de disco y hacen falta 4000."
 
     sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(azar base64 -w0)|" -e "s|^APP_URL=.*|APP_URL=http://localhost:$puerto|" web.env.example > web.env
-    printf 'PUERTO=%s\nDB_PASSWORD=%s\nDB_ROOT_PASSWORD=%s\n' "$puerto" "$(azar sha256sum | cut -c1-48)" "$(azar sha256sum | cut -c1-48)" > .env
+    printf 'PUERTO=%s\nDB_PASSWORD=%s\n' "$puerto" "$(azar sha256sum | cut -c1-48)" > .env
     echo "Configuración creada en $PWD (.env y web.env)."
 }
 
@@ -60,7 +56,7 @@ respaldar() {
     mkdir -p respaldos
     archivo=respaldos/genesis-$(date +%Y%m%d-%H%M%S).sql.gz
     # shellcheck disable=SC2016
-    if ! docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --single-transaction --no-tablespaces -u genesis genesis_ortiz' </dev/null | gzip > "$archivo.parcial"; then
+    if ! docker compose exec -T db sh -c 'MYSQL_PWD="$DB_PASSWORD" exec mariadb-dump --single-transaction -h 127.0.0.1 -u "$DB_USERNAME" "$DB_DATABASE"' </dev/null | gzip > "$archivo.parcial"; then
         rm -f "$archivo.parcial"
         fin "no se pudo respaldar la base de datos."
     fi
@@ -78,13 +74,29 @@ volver_atras() {
     fin "la versión nueva falló. Sigue funcionando la anterior."
 }
 
+# Deja la página en genesis-ortiz:nueva y, al instalar, la base de datos en genesis-ortiz:db.
+obtener() {
+    if [ -z "${CONSTRUIR:-}" ] && docker pull -q "$IMAGEN:latest" >/dev/null; then
+        docker tag "$IMAGEN:latest" "$LOCAL:nueva"
+        [ "$1" = instalar ] || return 0
+        docker pull -q "$IMAGEN:db" >/dev/null
+        docker tag "$IMAGEN:db" "$LOCAL:db"
+        return
+    fi
+    [ "$1" = instalar ] || { echo "No se pudo descargar una versión publicada. Todo sigue igual."; exit 0; }
+    echo "Construyendo la página en este equipo. Puede tardar varios minutos."
+    docker build --label "org.opencontainers.image.source=$FUENTE" --target db -t "$LOCAL:db" ..
+    docker build --label "org.opencontainers.image.source=$FUENTE" --target web -t "$LOCAL:nueva" ..
+}
+
 desplegar() {
     local nueva vieja
-    docker pull -q "$IMAGEN" >/dev/null
-    nueva=$(docker image inspect -f '{{.Id}}' "$IMAGEN")
+    obtener "$1"
+    nueva=$(docker image inspect -f '{{.Id}}' "$LOCAL:nueva")
     vieja=$(cat .desplegada 2>/dev/null || true)
 
     if [ "$nueva" = "$vieja" ]; then
+        [ "$1" = actualizar ] || docker compose up -d --wait
         echo "Ya está la última versión."
         return
     fi
@@ -148,11 +160,11 @@ case "${1:-}" in
     instalar)
         crear_configuracion
         rm -f .rechazada
-        desplegar
+        desplegar instalar
         programar
         echo "Listo en http://127.0.0.1:$(leer PUERTO), visible solo desde la Raspberry."
         ;;
-    actualizar) desplegar ;;
+    actualizar) desplegar actualizar ;;
     respaldar) respaldar ;;
     aplicar) # después de editar web.env
         docker compose up -d --no-deps --force-recreate web
