@@ -10,7 +10,7 @@ class InicioTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Pide tu hora con Genesis Ortiz')
+            ->assertSee('Pide tu hora con Génesis Ortiz')
             ->assertSee(config('agenda.url'))
             ->assertSee('https://wa.me/'.config('agenda.whatsapp'), false)
             ->assertSee('mailto:'.config('agenda.correo'), false);

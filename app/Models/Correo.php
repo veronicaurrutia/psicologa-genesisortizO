@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['tipo', 'para', 'asunto', 'cuerpo', 'estado', 'error', 'enviado_en'])]
 class Correo extends Model
 {
-    public const TIPOS = ['aviso' => 'Aviso a Genesis', 'respuesta' => 'Respuesta'];
+    public const TIPOS = ['aviso' => 'Aviso a Génesis', 'respuesta' => 'Respuesta'];
 
     public const ESTADOS = ['pendiente' => 'Pendiente', 'enviado' => 'Enviado', 'fallido' => 'No se pudo enviar'];
 

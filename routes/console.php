@@ -22,4 +22,4 @@ Artisan::command('panel:clave', function () {
 
     User::updateOrCreate(['email' => config('agenda.correo')], ['name' => config('agenda.nombre'), 'password' => $clave]);
     $this->info('Listo. Ya puedes entrar en '.route('login'));
-})->purpose('Crear la cuenta de Genesis, o cambiarle la clave');
+})->purpose('Crear la cuenta de Génesis, o cambiarle la clave');

@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "veronicaurrutia/psicologa-genesisortizo",
     "type": "project",
-    "description": "Página para pedir hora con la psicóloga Genesis Ortiz.",
+    "description": "Página para pedir hora con la psicóloga Génesis Ortiz.",
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",

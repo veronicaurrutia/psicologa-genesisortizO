@@ -6,7 +6,7 @@
 
         <main class="ancho inicio">
             <div class="texto">
-                <h1>Pide tu hora con Genesis Ortiz</h1>
+                <h1>Pide tu hora con Génesis Ortiz</h1>
                 <p>Atención psicológica online para adultos. Elige el día y la hora que más te acomoden.</p>
             </div>
 
