@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -34,9 +33,9 @@ class UserFactory extends Factory
         ];
     }
 
-    public function administradora(): static
+    public function genesis(): static
     {
-        return $this->state(['rol' => Rol::Administradora]);
+        return $this->state(['email' => config('agenda.correo')]);
     }
 
     /**

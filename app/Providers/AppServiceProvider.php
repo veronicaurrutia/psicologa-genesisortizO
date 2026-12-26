@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -14,8 +13,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Gate::define('ver-mensajes', fn (User $user) => $user->rol === Rol::Psicologa);
-        Gate::define('gestionar-usuarios', fn (User $user) => $user->rol === Rol::Administradora);
+        // El panel tiene una sola dueña. Cualquier otra cuenta que exista en la base queda sin acceso.
+        Gate::define('ver-panel', fn (User $user) => $user->email === config('agenda.correo'));
 
         RateLimiter::for('mensajes', fn (Request $request) => Limit::perMinutes(10, 5)->by($request->ip())
             ->response(fn () => redirect()->to(route('inicio').'#escribir')->withInput($request->except('_token'))

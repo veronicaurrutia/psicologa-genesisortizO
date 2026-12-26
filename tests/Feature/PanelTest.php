@@ -46,13 +46,13 @@ class PanelTest extends TestCase
             ->assertDontSee('Ana Pérez')->assertDontSee('/panel');
 
         $revisar();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->genesis()->create());
         $revisar();
     }
 
     public function test_entra_con_la_clave_y_frena_los_intentos(): void
     {
-        $usuario = User::factory()->create(['password' => 'clave-de-prueba']);
+        $usuario = User::factory()->genesis()->create(['password' => 'clave-de-prueba']);
 
         $this->post('/panel/entrar', ['email' => $usuario->email, 'password' => 'clave-de-prueba'])->assertRedirect(route('panel'));
         $this->assertAuthenticatedAs($usuario);
@@ -69,7 +69,7 @@ class PanelTest extends TestCase
 
     public function test_muestra_filtra_y_escapa_los_mensajes(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->genesis()->create());
         $mensaje = $this->mensaje();
         $this->mensaje('Luis Soto')->update(['estado' => 'archivado']);
 
@@ -83,7 +83,7 @@ class PanelTest extends TestCase
     public function test_responde_y_guarda_la_respuesta(): void
     {
         Mail::fake();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->genesis()->create());
         $mensaje = $this->mensaje();
 
         $this->post("/panel/mensajes/{$mensaje->id}/responder", ['respuesta' => 'Hola, Ana.'])->assertSessionHas('aviso');
@@ -97,7 +97,7 @@ class PanelTest extends TestCase
     public function test_reintenta_solo_lo_que_no_salio(): void
     {
         Mail::fake();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->genesis()->create());
         $correo = $this->mensaje()->correos()->create(['tipo' => 'respuesta', 'para' => 'ana@example.com', 'asunto' => 'a', 'cuerpo' => 'a', 'estado' => 'fallido']);
 
         $this->post("/panel/correos/{$correo->id}/reintentar");
@@ -109,7 +109,7 @@ class PanelTest extends TestCase
 
     public function test_guarda_la_nota_y_borra_todo_junto(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->genesis()->create());
         $mensaje = $this->mensaje();
         $mensaje->correos()->create(['tipo' => 'aviso', 'para' => 'a@example.com', 'asunto' => 'a', 'cuerpo' => 'a']);
 
@@ -122,16 +122,13 @@ class PanelTest extends TestCase
 
     public function test_el_comando_crea_la_cuenta(): void
     {
-        $this->artisan('panel:usuario')
-            ->expectsQuestion('Nombre', 'Genesis')
-            ->expectsQuestion('Correo para entrar', 'genesis@example.com')
-            ->expectsQuestion('Rol', 'administradora')
+        $this->artisan('panel:clave')
             ->expectsQuestion('Clave (12 letras o más)', 'php artisan serve')
             ->expectsQuestion('Repite la clave', 'otra cosa')
             ->expectsQuestion('Clave (12 letras o más)', 'clave-larga-de-prueba')
             ->expectsQuestion('Repite la clave', 'clave-larga-de-prueba')
             ->assertSuccessful();
 
-        $this->assertTrue(auth()->attempt(['email' => 'genesis@example.com', 'password' => 'clave-larga-de-prueba', 'rol' => 'administradora']));
+        $this->assertTrue(auth()->attempt(['email' => config('agenda.correo'), 'password' => 'clave-larga-de-prueba']));
     }
 }

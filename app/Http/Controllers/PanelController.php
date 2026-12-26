@@ -13,12 +13,8 @@ use Illuminate\View\View;
 
 class PanelController extends Controller
 {
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request): View
     {
-        if ($request->user()->cannot('ver-mensajes')) {
-            return redirect()->route('panel.usuarios');
-        }
-
         $estado = array_key_exists($request->string('estado')->value(), Mensaje::ESTADOS) ? $request->string('estado')->value() : null;
         $buscar = $request->string('buscar')->trim()->value();
 

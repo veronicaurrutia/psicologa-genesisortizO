@@ -10,6 +10,6 @@ return [
 
     'whatsapp' => '56935608647',             // solo dígitos, con código de país
     'whatsapp_visible' => '+56 9 3560 8647', // como se muestra en la página
-    'correo' => 'ps.ortizchandia@gmail.com',
+    'correo' => 'ps.ortizchandia@gmail.com', // también es la única cuenta que entra al panel
 
 ];

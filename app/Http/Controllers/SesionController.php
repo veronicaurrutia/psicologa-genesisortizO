@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ class SesionController extends Controller
             ['email.required' => 'Escribe tu correo.', 'password.required' => 'Escribe tu clave.'],
         );
 
-        if (! Auth::guard('web')->attempt($datos, $request->boolean('recordar'))) {
+        if (! Auth::guard('web')->attemptWhen($datos, fn (User $user) => $user->can('ver-panel'), $request->boolean('recordar'))) {
             throw ValidationException::withMessages(['email' => 'El correo o la clave no coinciden.']);
         }
 
